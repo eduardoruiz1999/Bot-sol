@@ -1,0 +1,214 @@
+<header class="bg-white/80 dark:bg-slate-800/50 backdrop-blur-sm border-b border-slate-200 dark:border-slate-700 shadow-lg p-4 flex justify-between items-center z-10">
+  <div class="flex items-center space-x-3">
+    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-cyan-400" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12 2.25L2.25 9l9.75 12.75L21.75 9 12 2.25zm0 2.438l7.06 5.312-7.06 9.25-7.06-9.25L12 4.688z"/>
+    </svg>
+    <h1 class="text-2xl font-bold tracking-wider text-slate-800 dark:text-slate-100">Diamond AI</h1>
+    <button (click)="toggleModelInfo()" class="text-slate-500 dark:text-slate-400 hover:text-cyan-400 transition-colors" aria-label="Show model info">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+    </button>
+  </div>
+  <div class="flex items-center space-x-3">
+    @if (isConnected()) {
+      <!-- Network Switcher -->
+      <div class="relative">
+          <button (click)="isClusterDropdownOpen.set(!isClusterDropdownOpen())" class="flex items-center space-x-2 bg-slate-100 dark:bg-slate-700/50 px-4 py-2.5 rounded-full border border-slate-300 dark:border-slate-600 hover:border-slate-400 dark:hover:border-slate-500 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors focus:outline-none focus:ring-2 focus:ring-cyan-500">
+              @if (cluster() === 'mainnet-beta') {
+                  <div class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" title="Mainnet Live"></div>
+                  <span class="text-sm font-medium text-slate-700 dark:text-slate-200">Mainnet</span>
+              } @else {
+                  <div class="w-2 h-2 rounded-full bg-purple-500" title="Devnet"></div>
+                  <span class="text-sm font-medium text-slate-700 dark:text-slate-200">Devnet</span>
+              }
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-400 transition-transform" [class.rotate-180]="isClusterDropdownOpen()">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+          </button>
+          @if (isClusterDropdownOpen()) {
+              <div class="absolute right-0 mt-2 w-48 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg z-20 overflow-hidden">
+                  <a (click)="switchCluster('mainnet-beta')" class="flex items-center space-x-3 px-4 py-3 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer transition-colors">
+                      <div class="w-2 h-2 rounded-full flex-shrink-0" [class.bg-emerald-500]="cluster() === 'mainnet-beta'" [class.bg-slate-600]="cluster() !== 'mainnet-beta'"></div>
+                      <div>
+                        <span class="font-semibold">Mainnet</span>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Live network with real assets.</p>
+                      </div>
+                      @if(cluster() === 'mainnet-beta') { <span class="ml-auto text-cyan-400">✓</span> }
+                  </a>
+                  <a (click)="switchCluster('devnet')" class="flex items-center space-x-3 px-4 py-3 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer transition-colors">
+                      <div class="w-2 h-2 rounded-full flex-shrink-0" [class.bg-purple-500]="cluster() === 'devnet'" [class.bg-slate-600]="cluster() !== 'devnet'"></div>
+                      <div>
+                        <span class="font-semibold">Devnet</span>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Development network for testing.</p>
+                      </div>
+                      @if(cluster() === 'devnet') { <span class="ml-auto text-cyan-400">✓</span> }
+                  </a>
+              </div>
+          }
+      </div>
+
+      <div class="flex items-center space-x-4 bg-slate-100 dark:bg-slate-700/50 px-4 py-2 rounded-full border border-slate-300 dark:border-slate-600">
+        <!-- Balance -->
+        <div class="flex items-center space-x-2">
+          <span class="text-sm font-medium text-slate-500 dark:text-slate-400">Balance:</span>
+           @if (fetchBalanceError()) {
+            <div class="flex items-center space-x-2" [title]="fetchBalanceError()">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+              </svg>
+              <span class="text-sm font-medium text-red-500 dark:text-red-400 truncate">{{ fetchBalanceError() }}</span>
+            </div>
+          } @else if (loading()) {
+            <div class="flex items-center space-x-1 pl-2 h-6">
+              <div class="w-2 h-2 bg-cyan-400 rounded-full animate-pulse [animation-delay:-0.3s]"></div>
+              <div class="w-2 h-2 bg-cyan-400 rounded-full animate-pulse [animation-delay:-0.15s]"></div>
+              <div class="w-2 h-2 bg-cyan-400 rounded-full animate-pulse"></div>
+            </div>
+          } @else {
+            <div class="flex items-baseline space-x-2">
+              <span class="text-lg font-bold text-cyan-500">{{ balance() | number:'1.2-2' }}</span>
+              <span class="text-sm font-semibold text-slate-600 dark:text-slate-300">DIAMOND</span>
+            </div>
+          }
+        </div>
+        <!-- Price -->
+        <div class="border-l border-slate-300 dark:border-slate-600 pl-4 flex items-baseline space-x-2">
+            <span class="text-sm font-medium text-slate-500 dark:text-slate-400">Price:</span>
+            <span class="text-lg font-bold text-slate-800 dark:text-slate-200">${{ diamondPriceUsd() | number:'1.4-4' }}</span>
+        </div>
+      </div>
+
+      <div class="flex items-center space-x-3">
+        <button (click)="openTradeModal('buy')" title="Buy DIAMOND" class="flex items-center space-x-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 px-4 rounded-full transition-colors text-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z" clip-rule="evenodd" />
+          </svg>
+          <span>Buy</span>
+        </button>
+        <button (click)="openTradeModal('sell')" title="Sell DIAMOND" class="flex items-center space-x-2 bg-amber-600 hover:bg-amber-500 text-white font-bold py-2 px-4 rounded-full transition-colors text-sm">
+           <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+             <path fill-rule="evenodd" d="M5 10a1 1 0 011-1h8a1 1 0 110 2H6a1 1 0 01-1-1z" clip-rule="evenodd" />
+           </svg>
+          <span>Sell</span>
+        </button>
+        <button (click)="toggleAnalytics()" title="Token Analytics" class="flex items-center space-x-2 bg-sky-600 hover:bg-sky-500 text-white font-bold py-2 px-4 rounded-full transition-colors text-sm">
+           <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+             <path d="M2 10a8 8 0 018-8v8h8a8 8 0 11-16 0z" />
+             <path d="M12 2.252A8.014 8.014 0 0117.748 8H12V2.252z" />
+           </svg>
+          <span>Analytics</span>
+        </button>
+      </div>
+      <div class="relative">
+        <button (click)="isAddressDropdownOpen.set(!isAddressDropdownOpen())" class="flex items-center space-x-2 bg-slate-100 dark:bg-slate-700/50 px-4 py-2.5 rounded-full border border-slate-300 dark:border-slate-600 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+            <span class="font-mono text-sm text-slate-600 dark:text-slate-300" [title]="fullPublicKey()">{{ truncatedPublicKey() }}</span>
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-400 transition-transform" [class.rotate-180]="isAddressDropdownOpen()">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+        </button>
+        @if (isAddressDropdownOpen()) {
+            <div class="absolute right-0 mt-2 w-48 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg z-20 overflow-hidden">
+                <a (click)="copyAddress()" class="flex items-center space-x-3 px-4 py-3 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                    </svg>
+                    <span>Copy Address</span>
+                </a>
+                <a (click)="disconnect()" class="flex items-center space-x-3 px-4 py-3 text-sm text-red-500 dark:text-red-400 hover:bg-red-500/10 cursor-pointer transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                    </svg>
+                    <span>Disconnect</span>
+                </a>
+            </div>
+        }
+      </div>
+      <!-- Theme Toggle Button -->
+      <button (click)="toggleTheme()" 
+              [title]="theme() === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'"
+              class="flex items-center justify-center w-11 h-11 rounded-full bg-slate-100 dark:bg-slate-700/50 border border-slate-300 dark:border-slate-600 text-slate-500 dark:text-slate-400 hover:text-cyan-500 dark:hover:text-cyan-400 transition-colors focus:outline-none focus:ring-2 focus:ring-cyan-500">
+        @if (theme() === 'dark') {
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+        } @else {
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        }
+      </button>
+    } @else {
+      <!-- Connect Wallet Button -->
+      <div class="flex items-center space-x-3">
+        @if(walletError()){
+          <div class="text-sm text-red-500 dark:text-red-400 mr-2">{{ walletError() }}</div>
+        }
+        <button (click)="showConnectModal.set(true)" class="bg-cyan-600 hover:bg-cyan-500 text-white font-bold py-2.5 px-6 rounded-full transition-colors text-sm">
+          Connect Wallet
+        </button>
+        <!-- Theme Toggle Button -->
+        <button (click)="toggleTheme()" 
+              [title]="theme() === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'"
+              class="flex items-center justify-center w-11 h-11 rounded-full bg-slate-100 dark:bg-slate-700/50 border border-slate-300 dark:border-slate-600 text-slate-500 dark:text-slate-400 hover:text-cyan-500 dark:hover:text-cyan-400 transition-colors focus:outline-none focus:ring-2 focus:ring-cyan-500">
+        @if (theme() === 'dark') {
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+        } @else {
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        }
+      </button>
+      </div>
+    }
+  </div>
+</header>
+
+@if (showModelInfo()) {
+  <app-model-info (closeModal)="toggleModelInfo()"></app-model-info>
+}
+@if (showAnalytics()) {
+  <app-token-analytics (closeModal)="toggleAnalytics()"></app-token-analytics>
+}
+@if (showTradeModal()) {
+    <app-trade-modal 
+        [tradeType]="tradeType()" 
+        (closeModal)="showTradeModal.set(false)"
+        (confirmTrade)="handleTrade($event)">
+    </app-trade-modal>
+}
+@if (showConnectModal()) {
+  <div (click)="showConnectModal.set(false)" class="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+    <div (click)="$event.stopPropagation()" class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-2xl w-full max-w-sm">
+        <header class="flex justify-between items-center p-4 border-b border-slate-200 dark:border-slate-700">
+            <h2 class="text-xl font-bold text-slate-800 dark:text-slate-100">Connect Wallet</h2>
+            <button (click)="showConnectModal.set(false)" class="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors" aria-label="Close modal">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </header>
+        <div class="p-6 space-y-4">
+            <button (click)="connectPhantom()" class="w-full flex items-center justify-center space-x-3 text-lg font-semibold py-3 px-4 rounded-lg bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors">
+                <img src="https://phantom.app/img/logo.png" alt="Phantom Logo" class="h-7 w-7">
+                <span>Connect Phantom</span>
+            </button>
+            <button (click)="connectGuest()" class="w-full flex items-center justify-center space-x-3 text-lg font-semibold py-3 px-4 rounded-lg bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors">
+                 <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 text-slate-500 dark:text-slate-400" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M18 8a6 6 0 11-12 0 6 6 0 0112 0zM7 8a1 1 0 11-2 0 1 1 0 012 0zm5 0a1 1 0 11-2 0 1 1 0 012 0zm-2 6a4 4 0 00-3.464 6.012A8.001 8.001 0 0010 18a8.001 8.001 0 005.464-1.988A4 4 0 0010 14z" clip-rule="evenodd" />
+                </svg>
+                <span>Use Guest Wallet</span>
+            </button>
+            <p class="text-xs text-center text-slate-500 dark:text-slate-400 pt-2">Connect your own wallet or use a guest wallet for demonstration.</p>
+        </div>
+    </div>
+  </div>
+}
+
+<style>
+.rotate-180 {
+  transform: rotate(180deg);
+}
+</style>

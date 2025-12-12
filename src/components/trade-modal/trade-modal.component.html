@@ -1,0 +1,68 @@
+<div (click)="onClose($event)" class="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+  <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-2xl w-full max-w-md max-h-[90vh] flex flex-col">
+    <header class="flex justify-between items-center p-4 border-b border-slate-200 dark:border-slate-700">
+      <h2 class="text-xl font-bold text-slate-800 dark:text-slate-100">{{ title() }}</h2>
+      <button (click)="closeModal.emit()" class="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors" aria-label="Close modal">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </header>
+    <main class="flex-grow p-6 space-y-6">
+        <div class="text-center text-sm text-slate-500 dark:text-slate-400">
+            Current Price: <span class="font-bold text-slate-700 dark:text-slate-200">1 DIAMOND ≈ ${{ diamondPriceUsd() | number:'1.4-4' }}</span>
+        </div>
+      
+        <div class="relative">
+            <label for="usdAmount" class="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-2">Amount in USD</label>
+            <div class="flex items-center">
+                <span class="text-slate-400 pl-4 pr-2 absolute left-0">$</span>
+                <input
+                    id="usdAmount"
+                    type="number"
+                    [ngModel]="usdAmount()"
+                    (ngModelChange)="usdAmount.set($event); onAmountChange($event)"
+                    min="0"
+                    step="0.01"
+                    placeholder="0.00"
+                    class="w-full pl-8 pr-4 py-3 bg-slate-100 dark:bg-slate-700/50 border border-slate-300 dark:border-slate-600 rounded-lg text-2xl text-right text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-cyan-500 focus:outline-none"
+                />
+            </div>
+             @if (error()) {
+                <p class="text-xs text-red-500 dark:text-red-400 mt-2 text-right">{{ error() }}</p>
+            }
+        </div>
+        
+        <div class="flex items-center justify-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-slate-400 dark:text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7l4-4m0 0l4 4m-4-4v18" />
+            </svg>
+        </div>
+
+        <div class="relative">
+             <label class="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-2">
+                @if (tradeType() === 'buy') {
+                    You will receive
+                } @else {
+                    You will sell
+                }
+            </label>
+            <div class="w-full pl-4 pr-4 py-3 bg-slate-200 dark:bg-slate-900/50 border border-slate-300 dark:border-slate-700 rounded-lg text-2xl text-right text-slate-600 dark:text-slate-300">
+                {{ tokenAmount() | number:'1.2-4' }} DIAMOND
+            </div>
+        </div>
+    </main>
+    <footer class="p-4 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-200 dark:border-slate-700">
+        <button 
+            (click)="executeTrade()"
+            [disabled]="isCtaDisabled()"
+            [class.bg-emerald-600]="tradeType() === 'buy'"
+            [class.hover:bg-emerald-500]="tradeType() === 'buy'"
+            [class.bg-red-600]="tradeType() === 'sell'"
+            [class.hover:bg-red-500]="tradeType() === 'sell'"
+            class="w-full text-white font-bold py-3 px-4 rounded-lg transition-colors disabled:bg-slate-400 dark:disabled:bg-slate-600 disabled:cursor-not-allowed">
+            {{ ctaText() }}
+        </button>
+    </footer>
+  </div>
+</div>

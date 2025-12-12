@@ -1,0 +1,5 @@
+{
+  "name": "Buy",
+  "description": "An AI chat application powered by the Gemini API, featuring a sleek, modern interface with a simulated blockchain token system for tracking usage.",
+  "requestFramePermissions": []
+}

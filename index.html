@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Diamond AI Platform</title>
+  <base href="/" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" type="image/x-icon" href="favicon.ico" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {},
+      },
+    }
+  </script>
+<script type="importmap">
+{
+  "imports": {
+    "rxjs": "https://esm.sh/rxjs@^7.8.2?conditions=es2015",
+    "rxjs/operators": "https://esm.sh/rxjs@^7.8.2/operators?conditions=es2015",
+    "rxjs/ajax": "https://esm.sh/rxjs@^7.8.2/ajax?conditions=es2015",
+    "rxjs/webSocket": "https://esm.sh/rxjs@^7.8.2/webSocket?conditions=es2015",
+    "rxjs/testing": "https://esm.sh/rxjs@^7.8.2/testing?conditions=es2015",
+    "rxjs/fetch": "https://esm.sh/rxjs@^7.8.2/fetch?conditions=es2015",
+    "@angular/compiler": "https://next.esm.sh/@angular/compiler@^21.0.4?external=rxjs",
+    "@angular/platform-browser": "https://next.esm.sh/@angular/platform-browser@^21.0.4?external=rxjs",
+    "@angular/core": "https://next.esm.sh/@angular/core@^21.0.4?external=rxjs",
+    "@angular/common": "https://next.esm.sh/@angular/common@^21.0.4?external=rxjs",
+    "@angular/common/http": "https://next.esm.sh/@angular/common@^21.0.4/http?external=rxjs",
+    "@google/genai": "https://next.esm.sh/@google/genai@^1.33.0?external=rxjs",
+    "@angular/forms": "https://next.esm.sh/@angular/forms@^21.0.4?external=rxjs",
+    "@solana/web3.js": "https://esm.sh/@solana/web3.js@^1.91.8"
+  }
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<style>
+    .markdown-content pre {
+      background-color: #f1f5f9; /* slate-100 */
+      padding: 1rem;
+      border-radius: 0.5rem;
+      overflow-x: auto;
+      color: #1e293b; /* slate-800 */
+      font-family: monospace;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+    .dark .markdown-content pre {
+      background-color: #1e293b; /* slate-800 */
+      color: #e2e8f0; /* slate-200 */
+    }
+    .markdown-content code {
+      background-color: #e2e8f0; /* slate-200 */
+      padding: 0.125rem 0.25rem;
+      border-radius: 0.25rem;
+      font-family: monospace;
+      font-size: 0.9em;
+    }
+    .dark .markdown-content code {
+      background-color: #334155; /* slate-700 */
+    }
+    .markdown-content pre code {
+      background-color: transparent;
+      padding: 0;
+    }
+    .markdown-content ul, .markdown-content ol {
+        padding-left: 1.5rem;
+    }
+    .markdown-content ul {
+        list-style-type: disc;
+    }
+    .markdown-content ol {
+        list-style-type: decimal;
+    }
+    .markdown-content a {
+      color: #22d3ee; /* cyan-400 */
+      text-decoration: underline;
+    }
+    .markdown-content p {
+      margin-bottom: 1rem;
+    }
+    .markdown-content p:last-child {
+      margin-bottom: 0;
+    }
+    .markdown-content h1, .markdown-content h2, .markdown-content h3 {
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+    .markdown-content h1 { font-size: 1.5em; }
+    .markdown-content h2 { font-size: 1.25em; }
+    .markdown-content h3 { font-size: 1.1em; }
+  </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-900">
+  <app-root></app-root>
+</body>
+</html>
